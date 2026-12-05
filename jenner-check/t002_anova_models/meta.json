@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_anova_models",
+  "source_file": "Final Project.sas",
+  "source_blob_sha": "3c6b8038befa510f3201d7a7cb2cacb9484c61af",
+  "source_commit": "9511c5a9079e4609a3e3675e35a62787206592d4",
+  "notes": "Data step and procedures from Final Project.sas; the Kaggle table mydata.fifadata is replaced by a generated 96-row stand-in; PROC SURVEYSELECT omitted."
+}

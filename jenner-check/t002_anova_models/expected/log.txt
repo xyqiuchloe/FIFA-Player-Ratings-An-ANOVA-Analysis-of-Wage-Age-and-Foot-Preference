@@ -1,0 +1,104 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock stand-in for the Kaggle FIFA 19 table the project reads as mydata.fifadata */
+5          libname mydata ".";
+NOTE: Library MYDATA assigned path=..
+6
+7          data mydata.fifadata;
+8          	call streaminit(19);
+9          	length wage $8 Preferred_Foot $5;
+10         	do i=1 to 96;
+11         		age = 18 + mod(i*7,20);
+12         		w = 5 + mod(i*13,50);
+13         		wage = cats("€", w, "K");
+14         		if mod(i,3)=0 then Preferred_Foot="Left"; else Preferred_Foot="Right";
+15         		overall = round(60 + w/5 + (age>=30)*2 + rand("normal",0,3));
+16         		output;
+17         	end;
+18         	drop i w;
+19         run;
+NOTE: DATA MYDATA.FIFADATA
+
+
+NOTE: The data set MYDATA.FIFADATA has 96 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+20
+21         data fifadata1;
+22         	set mydata.fifadata;
+23         	foot=0;
+24         	agegroup=0;
+25         	wagenumber=compress(wage, 'K');
+26         	wagequan=compress(wagenumber, '€');
+27         	wagegroup=0;
+28
+29         	if 15<=wagequan<=30 then
+30         		wagegroup=1;
+31
+32         	if wagequan>30 then
+33         		wagegroup=2;
+34
+35         	if age>=30 then
+36         		agegroup=1;
+37
+38         	if Preferred_Foot='Right' then
+39         		foot=1;
+40         run;
+NOTE: DATA WORK.FIFADATA1
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      29:9   32:5
+
+NOTE: There were 96 observations read from the data set MYDATA.FIFADATA.
+NOTE: The data set WORK.FIFADATA1 has 96 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+41
+42         data mydata.samplefifa;
+43         	set fifadata1;
+44         run;
+NOTE: DATA MYDATA.SAMPLEFIFA
+
+
+NOTE: There were 96 observations read from the data set WORK.FIFADATA1.
+NOTE: The data set MYDATA.SAMPLEFIFA has 96 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+45
+46         proc anova data=mydata.samplefifa;
+47         	class foot agegroup wagegroup;
+48         	model overall=foot*agegroup*wagegroup;
+49         	means foot*agegroup*wagegroup/ hovtest=bartlett;
+50         	run;
+51
+52         proc anova data=mydata.samplefifa;
+NOTE: PROC ANOVA data=MYDATA.SAMPLEFIFA
+
+53         	class agegroup wagegroup;
+54         	model overall=agegroup*wagegroup;
+55         	means agegroup*wagegroup/ hovtest=bartlett;
+56         	run;
+57
+58         proc anova data=mydata.samplefifa;
+NOTE: PROC ANOVA data=MYDATA.SAMPLEFIFA
+
+59         	class foot agegroup wagegroup;
+60         	model overall=foot agegroup wagegroup foot*agegroup foot*wagegroup
+61         		agegroup*wagegroup foot*agegroup*wagegroup;
+62         	run;
+63
+64         proc anova data=mydata.samplefifa;
+NOTE: PROC ANOVA data=MYDATA.SAMPLEFIFA
+
+65         	class foot agegroup wagegroup;
+66         	model overall=agegroup wagegroup agegroup*wagegroup;
+67         	run;
+NOTE: PROC ANOVA data=MYDATA.SAMPLEFIFA
+
+NOTE: ODS plot written: ./ods_output/anova_boxplot.svg
+NOTE: ODS plot written: ./ods_output/anova_diagnostics.svg

@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-05T07:18:58.164114Z",
+  "_captured_run_id": "r_7c5b471a7ca34841899fece45f45db12",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set MYDATA.FIFADATA has 96 observations and 4 variables.",
+    "NOTE: There were 96 observations read from the data set MYDATA.FIFADATA.",
+    "NOTE: The data set WORK.FIFADATA1 has 96 observations and 9 variables.",
+    "NOTE: There were 96 observations read from the data set WORK.FIFADATA1."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
